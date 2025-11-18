@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Расписание{% endblock %}
+
+{% block content %}
+<h1>Расписание сеансов</h1>
+
+<form method="get" style="display:grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap:.5rem; margin:.75rem 0 1rem;">
+  <input type="text" name="q" value="{{ q }}" placeholder="Название фильма">
+  <select name="genre">
+    <option value="">Любой жанр</option>
+    {% for g in genres %}
+      <option value="{{ g.name }}" {% if active_genre == g.name %}selected{% endif %}>
+        {{ g.get_name_display|default:g.name }}
+      </option>
+    {% endfor %}
+  </select>
+  <input type="date" name="date_from" value="{{ date_from }}">
+  <input type="date" name="date_to" value="{{ date_to }}">
+  <input type="number" step="0.01" name="price_min" value="{{ price_min }}" placeholder="Цена от">
+  <input type="number" step="0.01" name="price_max" value="{{ price_max }}" placeholder="Цена до">
+  <button type="submit">Фильтр</button>
+  <a href="{% url 'schedule-list' %}">Сброс</a>
+</form>
+
+<ul style="list-style:none; padding:0; margin:0;">
+  {% for s in sessions %}
+    <li style="padding:.75rem; border:1px solid #eee; border-radius:8px; margin-bottom:.5rem; display:flex; gap:1rem; align-items:flex-start;">
+
+      {% if s.movie.poster %}
+        <img src="{{ s.movie.poster.url }}" alt="{{ s.movie.name }}" width="120" style="border-radius:8px;">
+      {% endif %}
+
+    <div>
+      <div><strong>{{ s.movie.name }}</strong> ({{ s.movie.year }})</div>
+      <div>Начало: {{ s.movie_start|date:"Y-m-d H:i" }}</div>
+      <div>Цена: {{ s.price }} </div>
+      <div>Жанры:
+        {% for g in s.movie.genres.all %}
+          {{ g.get_name_display|default:g.name }}{% if not forloop.last %}, {% endif %}
+        {% empty %}—{% endfor %}
+      </div>
+    </div>
+    </li>
+  {% empty %}
+    <li>Ничего не найдено.</li>
+  {% endfor %}
+</ul>
+
+{% if is_paginated %}
+<nav style="display:flex; gap:.75rem; align-items:center; margin-top:1rem;">
+  {% if page_obj.has_previous %}
+    <a href="?{% if q %}q={{ q }}&{% endif %}{% if active_genre %}genre={{ active_genre }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}{% if price_min %}price_min={{ price_min }}&{% endif %}{% if price_max %}price_max={{ price_max }}&{% endif %}page={{ page_obj.previous_page_number }}"
+       style="color: #000; text-decoration: none;">« Назад</a>
+  {% endif %}
+  Стр. {{ page_obj.number }} из {{ paginator.num_pages }}
+  {% if page_obj.has_next %}
+    <a href="?{% if q %}q={{ q }}&{% endif %}{% if active_genre %}genre={{ active_genre }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}{% if price_min %}price_min={{ price_min }}&{% endif %}{% if price_max %}price_max={{ price_max }}&{% endif %}page={{ page_obj.next_page_number }}"
+       style="color: #000; text-decoration: none;">Вперёд »</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}
